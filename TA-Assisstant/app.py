@@ -1,14 +1,12 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
 app = Flask(__name__)
-# Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///grading.db'
 app.config['SECRET_KEY'] = 'cincinnati_ta_secret'
 db = SQLAlchemy(app)
 
-# Database Models
 class Feedback(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     course = db.Column(db.String(20), nullable=False)
@@ -61,18 +59,14 @@ def log_use():
 @app.route('/success/<int:log_id>')
 def post_success(log_id):
     log_entry = GradingLog.query.get_or_404(log_id)
-    canvas_url = "https://login.uc.edu/idp/profile/SAML2/Redirect/SSO?execution=e1s2" 
-    return render_template('success.html', log=log_entry, canvas_url=canvas_url)
+    # This is your specific UC Login / SSO portal link
+    canvas_login_url = "https://login.uc.edu/idp/profile/SAML2/Redirect/SSO?execution=e1s2" 
+    return render_template('success.html', log=log_entry, canvas_url=canvas_login_url)
 
 @app.route('/history')
 def history():
     logs = GradingLog.query.order_by(GradingLog.timestamp.desc()).all()
     return render_template('history.html', logs=logs)
-
-@app.route('/insights')
-def insights():
-    cat_stats = db.session.query(Feedback.category, db.func.count(Feedback.id)).group_by(Feedback.category).all()
-    return render_template('insights.html', labels=[s[0] for s in cat_stats], values=[s[1] for s in cat_stats])
 
 @app.route('/delete/<int:id>')
 def delete(id):
@@ -80,6 +74,11 @@ def delete(id):
     db.session.delete(item)
     db.session.commit()
     return redirect(url_for('manage'))
+
+@app.route('/insights')
+def insights():
+    cat_stats = db.session.query(Feedback.category, db.func.count(Feedback.id)).group_by(Feedback.category).all()
+    return render_template('insights.html', labels=[s[0] for s in cat_stats], values=[s[1] for s in cat_stats])
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=80)
