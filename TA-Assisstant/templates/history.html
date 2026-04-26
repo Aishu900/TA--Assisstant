@@ -16,8 +16,18 @@
             <tr>
                 <td>{{ entry.timestamp.strftime('%H:%M %p') }}</td>
                 <td class="fw-bold text-primary">{{ entry.student_name }}</td>
-                <td><span class="badge bg-info text-dark">{{ entry.feedback.course }}</span></td>
-                <td class="text-muted small">{{ entry.feedback.comment[:70] }}...</td>
+                <td>
+                    <span class="badge bg-info text-dark">
+                        {{ entry.feedback.course if entry.feedback else 'N/A' }}
+                    </span>
+                </td>
+                <td class="text-muted small">
+                    {% if entry.feedback %}
+                        {{ entry.feedback.comment[:70] }}...
+                    {% else %}
+                        <em class="text-danger">Snippet was deleted</em>
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>

@@ -14,9 +14,9 @@
     new Chart(document.getElementById('formsChart'), {
         type: 'doughnut',
         data: {
-            labels: {{ labels|tojson }},
+            labels: {{ labels|tojson|safe }},
             datasets: [{
-                data: {{ values|tojson }},
+                data: {{ values|tojson|safe }},
                 backgroundColor: ['#0078d4', '#107c10', '#5c2d91', '#d13438', '#ffaa44'],
                 borderWidth: 0
             }]
@@ -26,7 +26,7 @@
             maintainAspectRatio: false,
             cutout: '75%',
             plugins: {
-                legend: { position: 'right', labels: { usePointStyle: true, padding: 30, font: { size: 14 } } }
+                legend: { position: 'right', labels: { usePointStyle: true, padding: 30 } }
             }
         }
     });

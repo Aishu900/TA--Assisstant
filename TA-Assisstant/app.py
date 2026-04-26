@@ -1,9 +1,13 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+import os
+from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///grading.db'
+
+# Correctly path the database for AWS/Linux environments
+basedir = os.path.abspath(os.path.dirname(__file__))
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'grading.db')
 app.config['SECRET_KEY'] = 'cincinnati_ta_secret'
 db = SQLAlchemy(app)
 
@@ -19,6 +23,7 @@ class GradingLog(db.Model):
     student_name = db.Column(db.String(100))
     feedback_id = db.Column(db.Integer, db.ForeignKey('feedback.id'))
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    # The relationship allows us to see the snippet details from a log entry
     feedback = db.relationship('Feedback', backref='logs')
 
 with app.app_context():
@@ -59,7 +64,7 @@ def log_use():
 @app.route('/success/<int:log_id>')
 def post_success(log_id):
     log_entry = GradingLog.query.get_or_404(log_id)
-    # This is your specific UC Login / SSO portal link
+    # UC SSO Canvas link as per your project requirement
     canvas_login_url = "https://login.uc.edu/idp/profile/SAML2/Redirect/SSO?execution=e1s2" 
     return render_template('success.html', log=log_entry, canvas_url=canvas_login_url)
 
@@ -78,7 +83,9 @@ def delete(id):
 @app.route('/insights')
 def insights():
     cat_stats = db.session.query(Feedback.category, db.func.count(Feedback.id)).group_by(Feedback.category).all()
-    return render_template('insights.html', labels=[s[0] for s in cat_stats], values=[s[1] for s in cat_stats])
+    return render_template('insights.html', 
+                           labels=[s[0] for s in cat_stats], 
+                           values=[s[1] for s in cat_stats])
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=80)
