@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="fw-bold mb-4">Category Distribution Summary</h3>
+<div class="card border-0 shadow-sm p-5 text-center">
+    <div style="max-width: 500px; margin: auto;">
+        <canvas id="doughnutChart"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Using safe filters to prevent JS errors in the editor
+    const labelsData = {{ labels|tojson|safe }};
+    const valuesData = {{ values|tojson|safe }};
+
+    new Chart(document.getElementById('doughnutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labelsData,
+            datasets: [{
+                data: valuesData,
+                backgroundColor: [
+                    '#001f3f', // Navy
+                    '#0078d4', // Primary Blue
+                    '#2b88d8', // Sky Blue
+                    '#5ea0ef', // Light Blue
+                    '#c7e0f4'  // Very Light Blue
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endblock %}

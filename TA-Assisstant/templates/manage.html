@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h4 class="fw-bold mb-3">Add Feedback Snippet</h4>
+    <form method="POST" class="row g-3">
+        <div class="col-md-3"><input type="text" name="course" class="form-control" placeholder="Course (e.g. IT2021)" required></div>
+        <div class="col-md-3"><input type="text" name="category" class="form-control" placeholder="Category" required></div>
+        <div class="col-md-4"><input type="text" name="comment" class="form-control" placeholder="Feedback Text" required></div>
+        <div class="col-md-2"><input type="number" name="points" class="form-control" placeholder="Pts Off" required></div>
+        <div class="col-12"><button type="submit" class="btn btn-primary fw-bold">Save Snippet</button></div>
+    </form>
+</div>
+
+<div class="table-responsive bg-white p-4 rounded shadow-sm">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr><th>Course</th><th>Category</th><th>Comment</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for s in snippets %}
+            <tr>
+                <td><span class="badge bg-secondary">{{ s.course }}</span></td>
+                <td>{{ s.category }}</td>
+                <td class="small">{{ s.comment[:80] }}...</td>
+                <td><a href="/delete/{{ s.id }}" class="btn btn-sm btn-outline-danger">Delete</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

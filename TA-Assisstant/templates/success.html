@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card border-0 shadow-lg mx-auto p-5" style="max-width: 600px; border-top: 6px solid #0078d4 !important;">
+        <i class="bi bi-send-check-fill text-primary mb-4" style="font-size: 4rem;"></i>
+        <h2 class="fw-bold">Ready to Paste!</h2>
+        <p class="text-muted">Feedback for <strong>{{ log.student_name }}</strong> is on your clipboard.</p>
+        <div class="bg-light p-3 rounded mb-4 text-start border shadow-sm">
+            <small class="text-primary fw-bold">{{ log.feedback.category }}</small>
+            <p class="mb-0 italic">"{{ log.feedback.comment }}"</p>
+        </div>
+        <div class="d-grid gap-3">
+            <a href="{{ canvas_url }}" target="_blank" class="btn btn-dark btn-lg fw-bold shadow">
+                <i class="bi bi-box-arrow-up-right me-2"></i> Jump to Canvas Gradebook
+            </a>
+            <a href="/" class="btn btn-outline-primary">Grade Next Student</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

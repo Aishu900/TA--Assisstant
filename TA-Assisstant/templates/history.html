@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="fw-bold mb-4">Grading History Log</h3>
+<div class="table-responsive bg-white p-4 rounded shadow-sm">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr><th>Time</th><th>Student</th><th>Course</th><th>Comment</th></tr>
+        </thead>
+        <tbody>
+            {% for entry in logs %}
+            <tr>
+                <td>{{ entry.timestamp.strftime('%H:%M %p') }}</td>
+                <td class="fw-bold text-primary">{{ entry.student_name }}</td>
+                <td><span class="badge bg-info text-dark">{{ entry.feedback.course }}</span></td>
+                <td class="text-muted small">"{{ entry.feedback.comment[:70] }}..."</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
